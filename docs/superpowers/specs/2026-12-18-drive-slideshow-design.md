@@ -56,8 +56,8 @@ bord komen.
   Herken een maplink aan `/drive/folders/<id>` in `directImageUrl`.
 - Een route op het bord (bv. `/api/photo/<id>`) haalt de foto met de service
   account op in schermformaat (~1920 px breed, niet het origineel van 5 MB) en
-  geeft hem door met lange cache-headers. Enkel id's die in een gekende map
-  zitten worden geserveerd.
+  geeft hem door met lange cache-headers. Enkel afbeeldingen worden
+  geserveerd; de service account ziet sowieso alleen wat met hem gedeeld is.
 - `BoardMessage` krijgt een lijst foto-URL's naast `imageUrl`.
 - De **Drive API** moet aangezet worden in het Google Cloud-project
   (`infoborden`) — een stap voor Tanguy, in de README te vermelden.

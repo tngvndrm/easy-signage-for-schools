@@ -1,4 +1,5 @@
 import type { BoardMessage } from "@/lib/types";
+import { Slideshow } from "./Slideshow";
 
 /**
  * A "Big Slide" message shown full-screen, replacing the dashboard. Three
@@ -16,20 +17,38 @@ export function bigSlideTone(message: BoardMessage): "accent" | "light" {
   return message.imageUrl && !message.cover ? "accent" : "light";
 }
 
-export function BigSlide({ message }: { message: BoardMessage }) {
+export function BigSlide({
+  message,
+  slideshowSec,
+}: {
+  message: BoardMessage;
+  /** Seconds per photo when the message carries a Drive-folder slideshow. */
+  slideshowSec: number;
+}) {
+  const slideshow =
+    message.slideshow && message.slideshow.length > 1 ? message.slideshow : null;
   const shadow = "[text-shadow:0_0.1rem_0.4rem_rgba(0,0,0,0.6)]";
 
   if (message.cover && message.imageUrl) {
     return (
       <div className="animate-fade-up relative h-full w-full overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={message.imageUrl}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/40" />
-        <div className="relative flex h-full w-full flex-col justify-end gap-[1.2rem] p-[4rem]">
+        {slideshow ? (
+          <Slideshow
+            id={message.id}
+            urls={slideshow}
+            seconds={slideshowSec}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={message.imageUrl}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
+        <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/85 via-black/25 to-black/40" />
+        <div className="relative z-[3] flex h-full w-full flex-col justify-end gap-[1.2rem] p-[4rem]">
           <h1
             className={`font-display text-[5rem] font-bold leading-[1.05] text-white ${shadow}`}
           >
@@ -50,12 +69,25 @@ export function BigSlide({ message }: { message: BoardMessage }) {
   if (message.imageUrl) {
     return (
       <div className="animate-fade-up flex h-full w-full items-stretch gap-[2.5rem] bg-bg p-[3rem]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={message.imageUrl}
-          alt=""
-          className="h-full w-auto max-w-[52%] shrink-0 rounded-lg object-contain"
-        />
+        {slideshow ? (
+          // Photos of mixed shapes can't size the box the way one poster
+          // does, so the box is fixed and they fill it.
+          <div className="relative h-full w-[52%] shrink-0 overflow-hidden rounded-lg">
+            <Slideshow
+              id={message.id}
+              urls={slideshow}
+              seconds={slideshowSec}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={message.imageUrl}
+            alt=""
+            className="h-full w-auto max-w-[52%] shrink-0 rounded-lg object-contain"
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-[1.2rem]">
           <h1 className="font-display text-[4rem] font-bold leading-[1.05] text-accent">
             {message.title}
