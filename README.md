@@ -781,6 +781,44 @@ belong on an instance read from outside the building, and the troubleshooting
 that differs from the LAN host are in
 **[`docs/deploy-cloud.md`](docs/deploy-cloud.md)**.
 
+### Updating after a merge
+
+The two halves don't update the same way, and that is easy to forget:
+
+- **Cloud** updates itself: merging into `main` builds and deploys it (the
+  *deploy to Cloud Run* job, a couple of minutes).
+- **LAN** does **not**. The school server keeps running whatever it was last
+  built from until someone updates it — a merged feature simply isn't on the
+  corridor screens yet. A folder link in *Afbeelding* on an old server, for
+  instance, shows as a grey slide. Check the build stamp (`?build=1`) if in
+  doubt.
+
+To update the LAN server, pull, rebuild, restart:
+
+```bash
+# Raspberry Pi
+sudo -u infoborden bash -c 'cd /opt/infoborden && git pull && ./scripts/build-standalone.sh'
+sudo systemctl restart infoborden
+```
+
+```powershell
+# Windows — stop first, or the build fails on files the server holds open
+nssm stop infoborden
+Set-Location C:\infoborden
+git pull
+powershell -ExecutionPolicy Bypass -File .\scripts\build-standalone.ps1
+nssm start infoborden
+```
+
+On a Mac: `git pull`, `./scripts/build-standalone.sh`, restart the server
+process. Installed by rsync rather than git? Re-run the rsync, then build.
+
+The display Pis need nothing: each screen notices the server runs a new build
+and reloads itself within about 30 seconds, between full-screen items. In
+standalone mode every display Pi is its own server, so do the above on each.
+Details in [deploy-lan.md](docs/deploy-lan.md#updating) and
+[deploy-windows.md](docs/deploy-windows.md#updating).
+
 ## Not built yet
 
 - **Real TV on/off scheduling** (HDMI-CEC) — the standalone Pi-side agent in
