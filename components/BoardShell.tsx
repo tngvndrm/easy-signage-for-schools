@@ -602,7 +602,10 @@ export function BoardShell({
         className="kiosk relative h-screen w-screen overflow-hidden bg-bg text-text"
         {...root}
       >
-        <BigSlide message={permanentItem.slide} />
+        <BigSlide
+          message={permanentItem.slide}
+          slideshowSec={data.timing.slideshowSec}
+        />
         {pacing}
       </main>
     ) : (
@@ -628,7 +631,10 @@ export function BoardShell({
         className="kiosk relative h-screen w-screen overflow-hidden bg-bg text-text"
         {...root}
       >
-        <BigSlide message={periodicSlide} />
+        <BigSlide
+          message={periodicSlide}
+          slideshowSec={data.timing.slideshowSec}
+        />
         {/* A held burst has no time left to run: the bar would be counting
             down to nothing, so the controls carry the paused state instead. */}
         {!paused && (

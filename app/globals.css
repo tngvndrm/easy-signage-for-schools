@@ -260,6 +260,20 @@ body {
   }
 }
 
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* One Big Slide photo fading in over the last — see Slideshow. */
+.animate-photo-in {
+  animation: photo-in 1s ease-in-out both;
+}
+
 .animate-fade-up {
   animation: fade-up 0.45s ease-out both;
 }

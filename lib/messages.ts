@@ -9,6 +9,7 @@ import {
   parseClock,
   withinWindow,
 } from "./sheets";
+import { driveFolderId, listFolderPhotos } from "./drive";
 import type { BoardMessage } from "./types";
 
 /** The "Big Slide" select: blank / "Yes" (periodic) / "Permanent". */
@@ -110,6 +111,8 @@ export async function readMessages(
   const { columns } = header;
 
   const out: BoardMessage[] = [];
+  // Rows whose Afbeelding is a Drive folder, resolved together after the loop.
+  const folders: { message: BoardMessage; folderId: string; coverTicked: boolean }[] = [];
 
   for (const [i, row] of rows.slice(header.firstDataRow).entries()) {
     const cell = (c: number) => (c >= 0 ? (row[c] ?? "").trim() : "");
@@ -128,10 +131,12 @@ export async function readMessages(
     };
     if (!withinWindow(today, nowMinutes, from, until)) continue;
 
-    const imageUrl = directImageUrl(cell(columns.afbeelding));
+    const image = cell(columns.afbeelding);
+    const folderId = driveFolderId(image);
+    const imageUrl = folderId ? "" : directImageUrl(image);
     const bigSlide = parseBigSlide(cell(columns.bigSlide));
 
-    out.push({
+    const message: BoardMessage = {
       id: `msg-${i}-${title}`,
       title,
       body,
@@ -140,8 +145,25 @@ export async function readMessages(
       cover: !!imageUrl && isTicked(cell(columns.cover)),
       ...(bigSlide ? { bigSlide } : {}),
       ...(isTicked(cell(columns.boardOnly)) ? { boardOnly: true } : {}),
-    });
+    };
+    if (folderId) {
+      folders.push({ message, folderId, coverTicked: isTicked(cell(columns.cover)) });
+    }
+    out.push(message);
   }
+
+  // A folder becomes a slideshow. Its first photo doubles as `imageUrl`, so
+  // everything that shows one picture (the phone view, the slide's tone) keeps
+  // working; an empty or unreadable folder leaves the message without one.
+  await Promise.all(
+    folders.map(async ({ message, folderId, coverTicked }) => {
+      const photos = await listFolderPhotos(folderId, today);
+      if (photos.length === 0) return;
+      message.imageUrl = photos[0];
+      message.cover = coverTicked;
+      if (photos.length > 1) message.slideshow = photos;
+    }),
+  );
 
   return out;
 }

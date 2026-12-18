@@ -55,6 +55,7 @@ const DEFAULT_TIMING: BoardTiming = {
   messageCycleSec: 12,
   fullScreenIntervalSec: 180,
   fullScreenSec: 20,
+  slideshowSec: 6,
 };
 
 /** yyyy-mm-dd in the school's timezone, not the server's. */
@@ -295,6 +296,7 @@ export async function getBoardData(
       fullScreenIntervalSec:
         set.fullScreenIntervalSec ?? DEFAULT_TIMING.fullScreenIntervalSec,
       fullScreenSec: set.fullScreenSec ?? DEFAULT_TIMING.fullScreenSec,
+      slideshowSec: set.slideshowSec ?? DEFAULT_TIMING.slideshowSec,
     },
     style,
     substitutions,

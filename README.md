@@ -293,6 +293,23 @@ up and takes itself down instead of someone remembering to delete it.
     goes) within half a minute of the hour you set.
 - **Afbeelding** is a Drive share link, rewritten to a direct image the same way
   event posters are (share it "anyone with the link").
+  - **A Drive *folder* link makes a slideshow** — handiest for a Big Slide. The
+    board lists the folder's photos (images directly in it, up to 100, no
+    subfolders), shuffles them per day and cross-fades them every
+    `Slideshow Time` seconds, in the full-bleed or the side layout alike. New
+    photos show up within about 15 minutes.
+  - Share the folder with the **service account** as Viewer, the same address
+    the sheet is shared with — *not* "anyone with the link". The board fetches
+    each photo itself, at screen size (`/api/photo/<id>`), so the folder stays
+    private. Needs the **Google Drive API** enabled in the Cloud project.
+  - A periodic Big Slide carries on with the next photo at its next burst
+    rather than opening on the same one each time. The phone view shows the
+    first photo only.
+  - An empty folder, or one the service account can't read, leaves the message
+    without an image: a Big Slide falls back to text on the brand colour, and
+    the reason is in the server log under `[drive]`.
+  - Pupils in the photos travel with the message: on a `reduced` (cloud)
+    deployment, tick **Enkel op bord** to keep the slideshow off it.
 - **Volledig beeld** is a tickbox (`TRUE`/`x`/`ja`). Ticked *and* with an image,
   the message becomes full-bleed artwork — the picture fills the card and the
   text sits over it on a scrim. Blank, the image is a side thumbnail. Meant for
@@ -503,11 +520,11 @@ one column a school has to move for the same trick on `Sleutels`, are in
 A `Settings` tab lets staff retune each screen live — no code, no redeploy. One
 row per screen (`Display` = 1/2/3):
 
-| Display | Name | Color Scheme | Dark theme start | Light theme start | Turn Off | Turn On | Message Cycle Time | Full Screen Interval | Full Screen Time | Piket |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Inkomhal | Coral | 18:00 | 8:30 | 18:00 | 8:30 | 12 | 180 | 20 | |
-| 2 | Blok B | Gold | 18:00 | 8:30 | | | 12 | 180 | 20 | |
-| 3 | Leraarskamer | Blue | 18:00 | 8:30 | | | 12 | 180 | 20 | Yes |
+| Display | Name | Color Scheme | Dark theme start | Light theme start | Turn Off | Turn On | Message Cycle Time | Full Screen Interval | Full Screen Time | Piket | Slideshow Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Inkomhal | Coral | 18:00 | 8:30 | 18:00 | 8:30 | 12 | 180 | 20 | | 6 |
+| 2 | Blok B | Gold | 18:00 | 8:30 | | | 12 | 180 | 20 | | 6 |
+| 3 | Leraarskamer | Blue | 18:00 | 8:30 | | | 12 | 180 | 20 | Yes | 6 |
 
 - **Name** shows in the status bar instead of "Scherm 1".
 - **Color Scheme** is the accent — `Coral`, `Gold` or `Blue`.
@@ -524,11 +541,15 @@ row per screen (`Display` = 1/2/3):
   occasion. Default 180 (3 minutes).
 - **Full Screen Time** (seconds) is how long each of those bursts stays up
   before the dashboard returns. Default 20.
+- **Slideshow Time** (seconds) is how long each photo of a
+  [Drive-folder slideshow](#messages) holds before the next fades in.
+  Default 6. With the default 20-second burst, a periodic Big Slide shows
+  about three photos per burst.
 - **Piket** puts the [standby roster](#piketrooster-piket-tab) in that screen's
   rotation, and the small "who's on now" card in its dashboard — `Yes` for the
   staff room, blank everywhere else. Blank is off, so a school that never adds
   the column gets no roster rather than one on every screen.
-- All three timings are per screen, and blank or unparseable means "use the
+- All the timings are per screen, and blank or unparseable means "use the
   default", so a typo slows nothing down.
 
 `?theme=` / `?accent=` on a screen URL still override, for previewing. Changes to
@@ -621,7 +642,8 @@ Then open http://localhost:3000. Without `SHEET_ID` it serves demo data.
 The board reads one spreadsheet (id in `.env.local`). One-time setup, each step
 needing a Google account:
 
-1. In a Google Cloud project, enable the **Google Sheets API**, create a
+1. In a Google Cloud project, enable the **Google Sheets API** (and the
+   **Google Drive API**, for photo slideshows), create a
    **service account**, and download a JSON key as `service-account.json` here
    (gitignored). Set `GOOGLE_APPLICATION_CREDENTIALS=./service-account.json`
    (use an **absolute** path on the LAN host — see the deploy guide).
@@ -642,7 +664,7 @@ dormant and the rest of the board is unaffected. The header rows:
 | `Evenementen` | `Datum · Tijd · Toon vanaf · Klas · Titel · Synopsis · Poster` |
 | `Sleutels` | `Klas · Leerling · Ophalen · Opgehaald · Terugbrengen · Teruggebracht` |
 | `Verjaardagen` | `Voornaam · Naam · Klas · Datum` |
-| `Settings` | `Display · Name · Color Scheme · Dark theme start · Light theme start · Turn Off · Turn On · Message Cycle Time · Full Screen Interval · Full Screen Time · Piket` |
+| `Settings` | `Display · Name · Color Scheme · Dark theme start · Light theme start · Turn Off · Turn On · Message Cycle Time · Full Screen Interval · Full Screen Time · Piket · Slideshow Time` |
 | `Schedule` | `Lesuur · Starttijd · Eindtijd · Toon pauzelijn` |
 | `Piket` | `Lesuur · Maandag · Dinsdag · Woensdag · Donderdag · Vrijdag` |
 | `Speciale Gelegenheden` | `Datum · Titel · Toon vanaf · Toon tot · BigSlide · Tijd van · Tijd tot · Activiteit · Info · Locatie` |
@@ -677,10 +699,10 @@ rather than taking the defaults, widen them there too:
 | `MESSAGES_SHEET_RANGE` | `Mededelingen!A1:J200` | `Mededelingen!A1:K200` |
 | `SPECIAL_OCCASIONS_RANGE` | `Speciale Gelegenheden!A1:K400` | `Speciale Gelegenheden!A1:M400` |
 
-The same trap bit the `Settings` tab earlier: it's eleven columns wide now, so a
+The same trap bit the `Settings` tab earlier: it's twelve columns wide now, so a
 pinned `Settings!A1:H30` silently drops `Full Screen Interval`, `Full Screen
 Time` and `Piket` — and the board quietly falls back to its built-in pace with
-no roster anywhere. `Settings!A1:L30`.
+no roster anywhere. `Settings!A1:N30`.
 
 Append `?date=2026-09-02` to a screen URL (or `/api/board`) to render another
 school day — useful for checking entries before the day arrives. A previewed day

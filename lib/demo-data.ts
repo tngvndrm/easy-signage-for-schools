@@ -14,6 +14,7 @@ const demoTiming = {
   messageCycleSec: null,
   fullScreenIntervalSec: null,
   fullScreenSec: null,
+  slideshowSec: null,
 };
 
 /*
@@ -206,4 +207,8 @@ export const demoBigSlidePreview: BoardMessage = {
   id: "preview-bigslide",
   title: "Fijn weekend!",
   body: "Maandag starten we om 8u40 met een gezamenlijke opening in de aula.",
+  // Stands in for a Drive folder, so the slideshow can be reviewed offline.
+  imageUrl: "/demo-photo-1.svg",
+  slideshow: ["/demo-photo-1.svg", "/demo-photo-2.svg", "/demo-photo-3.svg"],
+  cover: true,
 };

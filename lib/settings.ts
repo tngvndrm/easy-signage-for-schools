@@ -7,7 +7,7 @@ import {
 } from "./sheets";
 import { ACCENTS, type Accent } from "./theme";
 
-const SETTINGS_RANGE = process.env.SETTINGS_SHEET_RANGE ?? "Settings!A1:L30";
+const SETTINGS_RANGE = process.env.SETTINGS_SHEET_RANGE ?? "Settings!A1:N30";
 
 /**
  * Per-screen settings staff can change live from the sheet, no redeploy: a
@@ -32,6 +32,8 @@ export type ScreenSettings = {
   fullScreenIntervalSec: number | null;
   /** Seconds a full-screen burst holds; null falls back to the default. */
   fullScreenSec: number | null;
+  /** Seconds per photo in a Big Slide slideshow; null falls back to the default. */
+  slideshowSec: number | null;
   /** Show the standby roster on this screen — the staff room, in practice. */
   piket: boolean;
 };
@@ -46,6 +48,7 @@ export const EMPTY_SETTINGS: ScreenSettings = {
   messageCycleSec: null,
   fullScreenIntervalSec: null,
   fullScreenSec: null,
+  slideshowSec: null,
   piket: false,
 };
 
@@ -60,6 +63,7 @@ const COLUMNS = {
   messageCycle: ["messagecycletime", "messagecycle", "berichttijd", "mededelingstijd"],
   fullScreenInterval: ["fullscreeninterval", "volledigscherminterval", "scherminterval"],
   fullScreen: ["fullscreentime", "fullscreen", "volledigschermtijd", "schermtijd"],
+  slideshow: ["slideshowtime", "slideshow", "fototijd", "diavoorstelling"],
   piket: ["piket", "piketrooster", "standby"],
 };
 
@@ -136,6 +140,7 @@ export async function readSettings(): Promise<Record<string, ScreenSettings>> {
       messageCycleSec: parseSeconds(cell(columns.messageCycle)),
       fullScreenIntervalSec: parseSeconds(cell(columns.fullScreenInterval)),
       fullScreenSec: parseSeconds(cell(columns.fullScreen)),
+      slideshowSec: parseSeconds(cell(columns.slideshow)),
       // Blank is off: a school that never adds the column gets no roster
       // anywhere, rather than one on all three screens.
       piket: isTicked(cell(columns.piket)),

@@ -27,6 +27,11 @@ export type BoardMessage = {
   /** Optional banner image (Cloud Storage URL). */
   imageUrl?: string;
   /**
+   * Photos from a Drive folder, cross-faded in place of `imageUrl` (which holds
+   * the first of them). Only set with two or more photos.
+   */
+  slideshow?: string[];
+  /**
    * Full-bleed artwork: the image fills the whole card and the text sits over
    * it on a scrim, instead of the image being a side thumbnail. For fundraiser
    * posters and the like.
@@ -114,6 +119,8 @@ export type BoardTiming = {
   fullScreenIntervalSec: number;
   /** Seconds one full-screen burst stays up before the dashboard returns. */
   fullScreenSec: number;
+  /** Seconds each photo holds a Big Slide slideshow. */
+  slideshowSec: number;
 };
 
 /**

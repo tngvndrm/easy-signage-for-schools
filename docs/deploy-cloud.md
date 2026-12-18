@@ -60,7 +60,7 @@ gcloud config set project PROJECT_ID
 ```
 
 ```bash
-gcloud services enable run.googleapis.com artifactregistry.googleapis.com sheets.googleapis.com iamcredentials.googleapis.com cloudbuild.googleapis.com
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com sheets.googleapis.com drive.googleapis.com iamcredentials.googleapis.com cloudbuild.googleapis.com
 ```
 
 ## 2. The identity that reads the sheet
