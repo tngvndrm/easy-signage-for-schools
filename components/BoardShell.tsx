@@ -423,7 +423,9 @@ export function BoardShell({
       const next = (await res.json()) as BoardData;
       setData(next);
       setServerState(stateKey(next.build, next.buildStampVisible));
-      writeCache(next);
+      // A failed sheet read must not replace the last good copy the mount-time
+      // fallback below restores after a reload.
+      if (!next.substitutionsUnavailable) writeCache(next);
       lastOkRef.current = Date.now();
       setStale(false);
     } catch {

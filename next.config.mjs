@@ -48,9 +48,15 @@ const nextConfig = {
   // The dev badge sits exactly where the message zone is — hide it so what you
   // see locally is what the kiosk shows.
   devIndicators: false,
-  // Inlined into the server *and* the client bundle at build time, so the two
-  // can be compared later.
-  env: { NEXT_PUBLIC_BUILD: buildStamp() },
+  env: {
+    // Inlined into the server *and* the client bundle at build time, so the two
+    // can be compared later.
+    NEXT_PUBLIC_BUILD: buildStamp(),
+    // The screens' copy of the school's zone and language (see lib/timezone.ts):
+    // a browser has no runtime environment to read TIMEZONE from.
+    NEXT_PUBLIC_TIMEZONE: process.env.TIMEZONE || "Europe/Brussels",
+    NEXT_PUBLIC_LOCALE: process.env.LOCALE || "nl-BE",
+  },
 };
 
 export default nextConfig;

@@ -142,8 +142,8 @@ Two layers, and the second one is the one to explain to a DPO.
 
 **Layer one — the payload.** `lib/privacy.ts` empties pupil names out of the
 board data on the server, on the way out: birthdays become a count and their
-classes, key duties name only the class, and notices ticked **Enkel op bord** in
-the `Mededelingen` tab don't travel. Because the setting belongs to the
+classes, key duties name only the class, and rows ticked **Enkel op bord** in
+the `Mededelingen`, `Evenementen` and `Speciale Gelegenheden` tabs don't travel. Because the setting belongs to the
 deployment rather than the request, no URL can talk this instance into handing
 the names over.
 

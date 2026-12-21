@@ -1,28 +1,17 @@
 import {
+  BOARD_ONLY_HEADERS,
   directImageUrl,
   fetchRange,
   findHeader,
   isTicked,
   MissingTabError,
   normalizeDate,
-  normalizeText,
+  parseBigSlide,
   parseClock,
   withinWindow,
 } from "./sheets";
 import { driveFolderId, listFolderPhotos } from "./drive";
 import type { BoardMessage } from "./types";
-
-/** The "Big Slide" select: blank / "Yes" (periodic) / "Permanent". */
-function parseBigSlide(raw: string): "periodic" | "permanent" | undefined {
-  const value = normalizeText(raw);
-  if (["permanent", "vast", "altijd", "blijvend"].includes(value)) {
-    return "permanent";
-  }
-  if (["yes", "ja", "x", "true", "waar", "periodiek", "aan"].includes(value)) {
-    return "periodic";
-  }
-  return undefined;
-}
 
 const MESSAGES_RANGE = process.env.MESSAGES_SHEET_RANGE ?? "Mededelingen!A1:K200";
 
@@ -68,17 +57,7 @@ const COLUMNS = {
   afbeelding: ["afbeelding", "beeld", "artwork", "image", "poster"],
   cover: ["volledigbeeld", "volledig", "cover", "fullbleed", "grootbeeld"],
   bigSlide: ["bigslide", "grootscherm", "volledigscherm", "takeover", "overname"],
-  // "Enkel op bord": keep this notice off a deployment that runs `reduced`.
-  // Free text can name a pupil and no filter can see that, so this is where
-  // staff say so themselves. Blank means "show everywhere".
-  boardOnly: [
-    "enkelopbord",
-    "alleenopbord",
-    "enkelbord",
-    "nietthuis",
-    "bordonly",
-    "boardonly",
-  ],
+  boardOnly: BOARD_ONLY_HEADERS,
 };
 
 /**

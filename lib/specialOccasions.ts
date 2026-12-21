@@ -1,42 +1,19 @@
 import {
+  BOARD_ONLY_HEADERS,
   fetchRange,
   findHeader,
+  isTicked,
   MissingTabError,
   normalizeDate,
-  normalizeText,
+  parseBigSlide,
   parseClock,
   withinWindow,
 } from "./sheets";
+import { dayLabel } from "./timezone";
 import type { SpecialOccasion, SpecialOccasionEntry } from "./types";
 
 const SHEET_RANGE =
   process.env.SPECIAL_OCCASIONS_RANGE ?? "Speciale Gelegenheden!A1:M400";
-const TIMEZONE = process.env.TIMEZONE ?? "Europe/Brussels";
-const LOCALE = process.env.LOCALE ?? "nl-BE";
-
-function parseBigSlide(raw: string): "periodic" | "permanent" | undefined {
-  const value = normalizeText(raw);
-  if (["permanent", "vast", "altijd", "blijvend"].includes(value))
-    return "permanent";
-  if (["yes", "ja", "x", "true", "waar", "periodiek", "aan"].includes(value))
-    return "periodic";
-  return undefined;
-}
-
-function formatEventDate(iso: string): string {
-  try {
-    const label = new Intl.DateTimeFormat(LOCALE, {
-      timeZone: TIMEZONE,
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(new Date(`${iso}T12:00:00`));
-    return label.charAt(0).toUpperCase() + label.slice(1);
-  } catch {
-    return iso;
-  }
-}
 
 const COLUMNS = {
   eventDate: ["datum", "date", "evenementdatum"],
@@ -77,6 +54,7 @@ const COLUMNS = {
   activity: ["activiteit", "vak", "subject", "activity"],
   info: ["info", "opmerking", "note", "toelichting"],
   location: ["locatie", "lokaal", "location", "room"],
+  boardOnly: BOARD_ONLY_HEADERS,
 };
 
 type Bound = { date: string | null; minutes: number | null };
@@ -94,6 +72,8 @@ type OccasionGroup = {
    */
   from: Bound;
   until: Bound;
+  /** Ticked "Enkel op bord" on any of its rows: one tick keeps the whole board home. */
+  boardOnly: boolean;
   entries: SpecialOccasionEntry[];
 };
 
@@ -224,11 +204,14 @@ export async function readSpecialOccasions(
         bigSlide,
         from: { date: displayFrom, minutes: displayFromMin },
         until: { date: displayTo, minutes: displayToMin },
+        boardOnly: false,
         entries: [],
       });
       order.push(key);
     }
-    groups.get(key)!.entries.push(entry);
+    const group = groups.get(key)!;
+    group.entries.push(entry);
+    if (isTicked(cell(columns.boardOnly))) group.boardOnly = true;
   }
 
   const regular: SpecialOccasion[] = [];
@@ -241,9 +224,10 @@ export async function readSpecialOccasions(
     if (!withinWindow(today, nowMinutes, g.from, g.until)) continue;
     const occ: SpecialOccasion = {
       eventDate: g.eventDate,
-      eventDateLabel: formatEventDate(g.eventDate),
+      eventDateLabel: dayLabel(g.eventDate, true),
       title: g.title,
       entries: g.entries,
+      ...(g.boardOnly ? { boardOnly: true } : {}),
     };
     if (g.bigSlide === "permanent") permanent.push(occ);
     else if (g.bigSlide === "periodic") periodic.push(occ);

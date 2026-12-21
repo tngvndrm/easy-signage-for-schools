@@ -96,6 +96,8 @@ export type SpecialOccasion = {
   eventDateLabel: string;
   title: string;
   entries: SpecialOccasionEntry[];
+  /** Kept off `reduced` deployments — the "Enkel op bord" tick. */
+  boardOnly?: boolean;
 };
 
 export type EventItem = {
@@ -110,6 +112,8 @@ export type EventItem = {
   whenLabel: string;
   /** Direct image URL — Drive share links are rewritten by the reader. */
   posterUrl: string;
+  /** Kept off `reduced` deployments — the "Enkel op bord" tick. */
+  boardOnly?: boolean;
 };
 
 export type BoardTiming = {
