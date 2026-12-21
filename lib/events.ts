@@ -1,7 +1,9 @@
 import {
+  BOARD_ONLY_HEADERS,
   directImageUrl,
   fetchRange,
   findHeader,
+  isTicked,
   MissingTabError,
   normalizeDate,
 } from "./sheets";
@@ -22,6 +24,7 @@ const COLUMNS = {
   titel: ["titel", "title", "voorstelling"],
   synopsis: ["synopsis", "omschrijving", "beschrijving", "tekst"],
   poster: ["poster", "afbeelding", "artwork", "beeld", "image"],
+  boardOnly: BOARD_ONLY_HEADERS,
 };
 
 function addDays(iso: string, days: number): string {
@@ -84,6 +87,7 @@ export async function readEvents(today: string): Promise<EventItem[]> {
       date,
       whenLabel: whenLabel(date, cell(columns.tijd)),
       posterUrl: directImageUrl(cell(columns.poster)),
+      ...(isTicked(cell(columns.boardOnly)) ? { boardOnly: true } : {}),
     });
   }
 

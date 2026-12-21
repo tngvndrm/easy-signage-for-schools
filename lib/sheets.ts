@@ -149,6 +149,21 @@ export function parseBigSlide(raw: string): "periodic" | "permanent" | undefined
   return undefined;
 }
 
+/**
+ * Header names for the "Enkel op bord" tick, shared by every tab with free
+ * text: it keeps a row off a deployment that runs `reduced`. No filter can see
+ * whether free text names a pupil, so this is where staff say so themselves.
+ * Blank means "show everywhere".
+ */
+export const BOARD_ONLY_HEADERS = [
+  "enkelopbord",
+  "alleenopbord",
+  "enkelbord",
+  "nietthuis",
+  "bordonly",
+  "boardonly",
+];
+
 const DRIVE_ID = /(?:\/file\/d\/|[?&]id=)([\w-]{20,})/;
 
 /**

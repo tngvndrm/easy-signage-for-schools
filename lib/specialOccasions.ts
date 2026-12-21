@@ -1,6 +1,8 @@
 import {
+  BOARD_ONLY_HEADERS,
   fetchRange,
   findHeader,
+  isTicked,
   MissingTabError,
   normalizeDate,
   parseBigSlide,
@@ -68,6 +70,7 @@ const COLUMNS = {
   activity: ["activiteit", "vak", "subject", "activity"],
   info: ["info", "opmerking", "note", "toelichting"],
   location: ["locatie", "lokaal", "location", "room"],
+  boardOnly: BOARD_ONLY_HEADERS,
 };
 
 type Bound = { date: string | null; minutes: number | null };
@@ -85,6 +88,8 @@ type OccasionGroup = {
    */
   from: Bound;
   until: Bound;
+  /** Ticked "Enkel op bord" on any of its rows: one tick keeps the whole board home. */
+  boardOnly: boolean;
   entries: SpecialOccasionEntry[];
 };
 
@@ -215,11 +220,14 @@ export async function readSpecialOccasions(
         bigSlide,
         from: { date: displayFrom, minutes: displayFromMin },
         until: { date: displayTo, minutes: displayToMin },
+        boardOnly: false,
         entries: [],
       });
       order.push(key);
     }
-    groups.get(key)!.entries.push(entry);
+    const group = groups.get(key)!;
+    group.entries.push(entry);
+    if (isTicked(cell(columns.boardOnly))) group.boardOnly = true;
   }
 
   const regular: SpecialOccasion[] = [];
@@ -235,6 +243,7 @@ export async function readSpecialOccasions(
       eventDateLabel: formatEventDate(g.eventDate),
       title: g.title,
       entries: g.entries,
+      ...(g.boardOnly ? { boardOnly: true } : {}),
     };
     if (g.bigSlide === "permanent") permanent.push(occ);
     else if (g.bigSlide === "periodic") periodic.push(occ);

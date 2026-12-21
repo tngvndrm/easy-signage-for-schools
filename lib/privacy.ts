@@ -1,4 +1,4 @@
-import type { BoardData, BoardMessage } from "./types";
+import type { BoardData } from "./types";
 
 /**
  * How much of the sheet's pupil data this deployment may show.
@@ -34,10 +34,10 @@ export const PUPIL_DATA: PupilData =
 export function redact(data: BoardData): BoardData {
   if (data.pupilData === "full") return data;
 
-  // A notice is free text, so no filter can tell whether it names a pupil.
-  // Staff mark the ones that shouldn't travel, in the sheet.
-  const shown = (messages: BoardMessage[]) =>
-    messages.filter((message) => !message.boardOnly);
+  // Notices, events and occasions are free text, so no filter can tell whether
+  // they name a pupil. Staff mark the ones that shouldn't travel, in the sheet.
+  const shown = <T extends { boardOnly?: boolean }>(items: T[]) =>
+    items.filter((item) => !item.boardOnly);
 
   return {
     ...data,
@@ -48,5 +48,9 @@ export function redact(data: BoardData): BoardData {
     messages: shown(data.messages),
     permanentSlides: shown(data.permanentSlides),
     periodicSlides: shown(data.periodicSlides),
+    events: shown(data.events),
+    specialOccasions: shown(data.specialOccasions),
+    periodicSpecialOccasions: shown(data.periodicSpecialOccasions),
+    permanentSpecialOccasions: shown(data.permanentSpecialOccasions),
   };
 }

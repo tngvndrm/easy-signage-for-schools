@@ -1,4 +1,5 @@
 import {
+  BOARD_ONLY_HEADERS,
   directImageUrl,
   fetchRange,
   findHeader,
@@ -56,17 +57,7 @@ const COLUMNS = {
   afbeelding: ["afbeelding", "beeld", "artwork", "image", "poster"],
   cover: ["volledigbeeld", "volledig", "cover", "fullbleed", "grootbeeld"],
   bigSlide: ["bigslide", "grootscherm", "volledigscherm", "takeover", "overname"],
-  // "Enkel op bord": keep this notice off a deployment that runs `reduced`.
-  // Free text can name a pupil and no filter can see that, so this is where
-  // staff say so themselves. Blank means "show everywhere".
-  boardOnly: [
-    "enkelopbord",
-    "alleenopbord",
-    "enkelbord",
-    "nietthuis",
-    "bordonly",
-    "boardonly",
-  ],
+  boardOnly: BOARD_ONLY_HEADERS,
 };
 
 /**

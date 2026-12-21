@@ -344,9 +344,9 @@ a panel in the dashboard could never give it.
 
 Sheet tab `Evenementen`:
 
-| Datum | Tijd | Toon vanaf | Klas | Titel | Synopsis | Poster |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2026-09-17 | 20u00 | 2026-09-03 | Klas 100 | Een Midzomernachtsdroom | Vier geliefden… | *(Drive link)* |
+| Datum | Tijd | Toon vanaf | Klas | Titel | Synopsis | Poster | Enkel op bord |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-09-17 | 20u00 | 2026-09-03 | Klas 100 | Een Midzomernachtsdroom | Vier geliefden… | *(Drive link)* | |
 
 The announcement puts itself up and takes itself down: it appears on
 `Toon vanaf` (or two weeks before, if blank) and disappears after the event
@@ -356,6 +356,9 @@ date, so nobody has to remember to clear last month's play off the screens.
 it to a direct-image URL. The file must be shared **"anyone with the link"**:
 the board's browser is anonymous and doesn't carry the service account's access,
 so a restricted file shows as a blank space.
+
+**Enkel op bord** works as on `Mededelingen`: tick it to keep an event off a
+`PUPIL_DATA=reduced` deployment, when its synopsis names a pupil.
 
 Preview with `?event=1`, which falls back to a sample when nothing is scheduled.
 
@@ -493,7 +496,7 @@ One setting, per deployment:
 | `PUPIL_DATA` | What the board shows |
 | --- | --- |
 | `full` (default) | `Lina Peeters 3A` on the birthday card, `3A · Mats` on a key chip. As the corridor board has always run. |
-| `reduced` | `3 jarigen` and their classes; key chips carrying only the class; notices ticked **Enkel op bord** left out. |
+| `reduced` | `3 jarigen` and their classes; key chips carrying only the class; notices, events and special occasions ticked **Enkel op bord** left out. |
 
 It is a property of the deployment, not of the request — there is deliberately
 no `?pupildata=` to flip, so no URL can talk a reduced instance into handing the
@@ -661,15 +664,14 @@ dormant and the rest of the board is unaffected. The header rows:
 | --- | --- |
 | `Vervangingen` | `Datum · Lesuur · Klas · Afwezige Leerkracht · Vervanging · Inhoud · Lokaal` |
 | `Mededelingen` | `Titel · Tekst · Weergave Startdatum · Weergave Startuur · Weergave Einddatum · Weergave Einduur · Afbeelding · Volledig beeld · Big Slide · Enkel op bord` |
-| `Evenementen` | `Datum · Tijd · Toon vanaf · Klas · Titel · Synopsis · Poster` |
+| `Evenementen` | `Datum · Tijd · Toon vanaf · Klas · Titel · Synopsis · Poster · Enkel op bord` |
 | `Sleutels` | `Klas · Leerling · Ophalen · Opgehaald · Terugbrengen · Teruggebracht` |
 | `Verjaardagen` | `Voornaam · Naam · Klas · Datum` |
 | `Settings` | `Display · Name · Color Scheme · Dark theme start · Light theme start · Turn Off · Turn On · Message Cycle Time · Full Screen Interval · Full Screen Time · Piket · Slideshow Time` |
 | `Schedule` | `Lesuur · Starttijd · Eindtijd · Toon pauzelijn` |
 | `Piket` | `Lesuur · Maandag · Dinsdag · Woensdag · Donderdag · Vrijdag` |
-| `Speciale Gelegenheden` | `Datum · Titel · Toon vanaf · Toon tot · BigSlide · Tijd van · Tijd tot · Activiteit · Info · Locatie` |
 | `Style` | `Logo · School` + a `Color Name / Color Code` table |
-| `Speciale Gelegenheden` | `Datum · Titel · Weergave Startdatum · Weergave Startuur · Weergave Einddatum · Weergave Einduur · BigSlide · Tijd van · Tijd tot · Activiteit · Info · Locatie` |
+| `Speciale Gelegenheden` | `Datum · Titel · Weergave Startdatum · Weergave Startuur · Weergave Einddatum · Weergave Einduur · BigSlide · Tijd van · Tijd tot · Activiteit · Info · Locatie · Enkel op bord` |
 
 `Speciale Gelegenheden` carries two pairs of times, and they do different jobs.
 **Weergave Startuur / Einduur** decide when the board itself goes up and comes
@@ -683,6 +685,8 @@ An occasion is one board made of many programme rows, so **its window is read
 from the first row — the one that names the Datum and Titel** — and the weergave
 cells on the continuation rows below are ignored. They're free to be blank,
 stale, or left over from a copy-paste without putting the board up early.
+**Enkel op bord** is the exception: a tick on *any* row keeps the whole board
+off a `PUPIL_DATA=reduced` deployment, since one row naming a pupil is enough.
 
 Importable CSV starting points for every tab are in
 [`docs/sheet-template/`](docs/sheet-template) — File → Import in Google Sheets,
