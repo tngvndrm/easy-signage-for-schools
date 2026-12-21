@@ -4,6 +4,7 @@ import {
   isTicked,
   MissingTabError,
   normalizeText,
+  parseClock,
 } from "./sheets";
 import { ACCENTS, type Accent } from "./theme";
 
@@ -67,16 +68,6 @@ const COLUMNS = {
   piket: ["piket", "piketrooster", "standby"],
 };
 
-/** "18:00", "8:30" -> minutes since midnight; null if unparseable. */
-function parseHm(raw: string): number | null {
-  const m = raw.trim().match(/^(\d{1,2}):(\d{2})$/);
-  if (!m) return null;
-  const h = Number(m[1]);
-  const min = Number(m[2]);
-  if (h > 23 || min > 59) return null;
-  return h * 60 + min;
-}
-
 /**
  * A duration in seconds. Staff may well type "20s" or "1,5"; anything that
  * isn't a positive number is treated as unset so a typo falls back to the
@@ -133,10 +124,10 @@ export async function readSettings(): Promise<Record<string, ScreenSettings>> {
     out[id] = {
       name: cell(columns.name) || null,
       accent: parseAccent(cell(columns.accent)),
-      darkStartMin: parseHm(cell(columns.darkStart)),
-      lightStartMin: parseHm(cell(columns.lightStart)),
-      blackoutStartMin: parseHm(cell(columns.turnOff)),
-      blackoutEndMin: parseHm(cell(columns.turnOn)),
+      darkStartMin: parseClock(cell(columns.darkStart)),
+      lightStartMin: parseClock(cell(columns.lightStart)),
+      blackoutStartMin: parseClock(cell(columns.turnOff)),
+      blackoutEndMin: parseClock(cell(columns.turnOn)),
       messageCycleSec: parseSeconds(cell(columns.messageCycle)),
       fullScreenIntervalSec: parseSeconds(cell(columns.fullScreenInterval)),
       fullScreenSec: parseSeconds(cell(columns.fullScreen)),
