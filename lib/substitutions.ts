@@ -44,8 +44,10 @@ function parsePeriod(raw: string): ParsedPeriod | null {
   const all = numbers.map(Number);
   // "1-2" means the block covers 1 through 2, not just its endpoints.
   const spans = /[-–—]/.test(value) && all.length === 2;
+  // Either way round: a typed "2-1" means the same block as "1-2".
+  const [lo, hi] = [Math.min(...all), Math.max(...all)];
   const covered = spans
-    ? Array.from({ length: all[1] - all[0] + 1 }, (_, i) => all[0] + i)
+    ? Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)
     : all;
 
   return {
