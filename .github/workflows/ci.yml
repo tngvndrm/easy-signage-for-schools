@@ -1,7 +1,8 @@
-# Runs the two checks that catch what would otherwise reach a hallway screen
-# as a blank board: the types, and a real production build. Both are the same
-# commands the LAN host runs at deploy time (docs/deploy-lan.md), so a green run
-# here means the deploy's build will not be the thing that fails.
+# Runs the checks that catch what would otherwise reach a hallway screen as a
+# blank board: the types, the parser tests, and a real production build. The
+# types and the build are the same commands the LAN host runs at deploy time
+# (docs/deploy-lan.md), so a green run here means the deploy's build will not be
+# the thing that fails.
 #
 # On main it then deploys the cloud half — but only for a school that has one;
 # see the `deploy` job at the bottom.
@@ -35,6 +36,10 @@ jobs:
       - run: npm ci
 
       - run: npm run typecheck
+
+      # The sheet parsers and the pupil-data filter: they fail quietly on the
+      # wall, so this is where they fail loudly instead.
+      - run: npm test
 
       - run: npm run build
 

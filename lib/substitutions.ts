@@ -35,7 +35,7 @@ function contentOrBlank(raw: string): string {
 type ParsedPeriod = { label: string; start: number; all: number[] };
 
 /** "1-2", "1 & 2", "1 en 2" -> { label: "1 & 2", all: [1, 2] }. */
-function parsePeriod(raw: string): ParsedPeriod | null {
+export function parsePeriod(raw: string): ParsedPeriod | null {
   const value = raw.trim();
   if (!value) return null;
   const numbers = value.match(/\d+/g);
