@@ -3,7 +3,7 @@ import {
   findHeader,
   MissingTabError,
   normalizeDate,
-  normalizeText,
+  parseBigSlide,
   parseClock,
   withinWindow,
 } from "./sheets";
@@ -13,15 +13,6 @@ const SHEET_RANGE =
   process.env.SPECIAL_OCCASIONS_RANGE ?? "Speciale Gelegenheden!A1:M400";
 const TIMEZONE = process.env.TIMEZONE ?? "Europe/Brussels";
 const LOCALE = process.env.LOCALE ?? "nl-BE";
-
-function parseBigSlide(raw: string): "periodic" | "permanent" | undefined {
-  const value = normalizeText(raw);
-  if (["permanent", "vast", "altijd", "blijvend"].includes(value))
-    return "permanent";
-  if (["yes", "ja", "x", "true", "waar", "periodiek", "aan"].includes(value))
-    return "periodic";
-  return undefined;
-}
 
 function formatEventDate(iso: string): string {
   try {

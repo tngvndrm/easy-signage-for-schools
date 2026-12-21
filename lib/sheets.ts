@@ -137,6 +137,18 @@ export function isTicked(raw: string): boolean {
   return !["nee", "no", "false", "n"].includes(normalizeText(value));
 }
 
+/** The "Big Slide" select: blank / "Yes" (periodic) / "Permanent". */
+export function parseBigSlide(raw: string): "periodic" | "permanent" | undefined {
+  const value = normalizeText(raw);
+  if (["permanent", "vast", "altijd", "blijvend"].includes(value)) {
+    return "permanent";
+  }
+  if (["yes", "ja", "x", "true", "waar", "periodiek", "aan"].includes(value)) {
+    return "periodic";
+  }
+  return undefined;
+}
+
 const DRIVE_ID = /(?:\/file\/d\/|[?&]id=)([\w-]{20,})/;
 
 /**
