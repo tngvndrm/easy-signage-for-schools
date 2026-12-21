@@ -1,5 +1,5 @@
 /**
- * The school day, in minutes since midnight (Europe/Brussels).
+ * The school day, in minutes since midnight in the school's time zone.
  *
  * The schedule can come from the sheet's `Rooster` tab; the table below is the
  * fallback used when that tab is absent. Monday to Friday run the full day;
@@ -8,7 +8,7 @@
  * board shows no "now" marker: before the first bell, after the last, weekends.
  */
 
-const TIMEZONE = "Europe/Brussels";
+import { TIMEZONE } from "./timezone";
 
 /** Wednesday ends after this period. */
 const SHORT_DAY_LAST_PERIOD = 4;

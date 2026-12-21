@@ -9,27 +9,11 @@ import {
   parseClock,
   withinWindow,
 } from "./sheets";
+import { dayLabel } from "./timezone";
 import type { SpecialOccasion, SpecialOccasionEntry } from "./types";
 
 const SHEET_RANGE =
   process.env.SPECIAL_OCCASIONS_RANGE ?? "Speciale Gelegenheden!A1:M400";
-const TIMEZONE = process.env.TIMEZONE ?? "Europe/Brussels";
-const LOCALE = process.env.LOCALE ?? "nl-BE";
-
-function formatEventDate(iso: string): string {
-  try {
-    const label = new Intl.DateTimeFormat(LOCALE, {
-      timeZone: TIMEZONE,
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(new Date(`${iso}T12:00:00`));
-    return label.charAt(0).toUpperCase() + label.slice(1);
-  } catch {
-    return iso;
-  }
-}
 
 const COLUMNS = {
   eventDate: ["datum", "date", "evenementdatum"],
@@ -240,7 +224,7 @@ export async function readSpecialOccasions(
     if (!withinWindow(today, nowMinutes, g.from, g.until)) continue;
     const occ: SpecialOccasion = {
       eventDate: g.eventDate,
-      eventDateLabel: formatEventDate(g.eventDate),
+      eventDateLabel: dayLabel(g.eventDate, true),
       title: g.title,
       entries: g.entries,
       ...(g.boardOnly ? { boardOnly: true } : {}),

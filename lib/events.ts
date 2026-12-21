@@ -7,11 +7,10 @@ import {
   MissingTabError,
   normalizeDate,
 } from "./sheets";
+import { dayLabel } from "./timezone";
 import type { EventItem } from "./types";
 
 const EVENTS_RANGE = process.env.EVENTS_SHEET_RANGE ?? "Evenementen!A1:H100";
-const LOCALE = process.env.LOCALE ?? "nl-BE";
-const TIMEZONE = process.env.TIMEZONE ?? "Europe/Brussels";
 
 /** How long before the event it starts appearing, when no date is given. */
 const DEFAULT_LEAD_DAYS = 14;
@@ -35,14 +34,8 @@ function addDays(iso: string, days: number): string {
 }
 
 function whenLabel(iso: string, time: string): string {
-  const label = new Intl.DateTimeFormat(LOCALE, {
-    timeZone: TIMEZONE,
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date(`${iso}T12:00:00Z`));
-  const capped = label.charAt(0).toUpperCase() + label.slice(1);
-  return time ? `${capped} · ${time}` : capped;
+  const day = dayLabel(iso);
+  return time ? `${day} · ${time}` : day;
 }
 
 /**

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-const TIMEZONE = "Europe/Brussels";
+import { LOCALE, TIMEZONE } from "@/lib/timezone";
 
 // Built at module load, but never allowed to throw: a Chromium without the full
 // timezone database raises on an explicit `timeZone`, and an uncaught throw here
@@ -11,9 +10,9 @@ const TIMEZONE = "Europe/Brussels";
 const formatter = (() => {
   const opts: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
   try {
-    return new Intl.DateTimeFormat("nl-BE", { timeZone: TIMEZONE, ...opts });
+    return new Intl.DateTimeFormat(LOCALE, { timeZone: TIMEZONE, ...opts });
   } catch {
-    return new Intl.DateTimeFormat("nl-BE", opts);
+    return new Intl.DateTimeFormat(LOCALE, opts);
   }
 })();
 

@@ -30,6 +30,7 @@ import { EMPTY_STYLE, readStyle, type BrandStyle } from "./style";
 import { readSpecialOccasions } from "./specialOccasions";
 import { readSubstitutions } from "./substitutions";
 import { type Accent } from "./theme";
+import { dayLabel, TIMEZONE } from "./timezone";
 import type {
   Birthday,
   BlackoutWindow,
@@ -43,8 +44,6 @@ import type {
   Substitution,
 } from "./types";
 
-const TIMEZONE = process.env.TIMEZONE ?? "Europe/Brussels";
-const LOCALE = process.env.LOCALE ?? "nl-BE";
 const ENV_THEME = process.env.THEME === "dark" ? "dark" : "light";
 const ENV_ACCENT = ["coral", "gold", "blue"].includes(process.env.ACCENT ?? "")
   ? (process.env.ACCENT as Accent)
@@ -78,16 +77,6 @@ function minutesInSchoolTz(now = new Date()): number {
   }).formatToParts(now);
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
   return (get("hour") % 24) * 60 + get("minute");
-}
-
-function dateLabel(now = new Date()): string {
-  const label = new Intl.DateTimeFormat(LOCALE, {
-    timeZone: TIMEZONE,
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(now);
-  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 /**
@@ -260,7 +249,7 @@ export async function getBoardData(
     keys = keys.slice(0, Math.max(0, options.keyLimit));
   }
 
-  const label = dateLabel(options.date ? new Date(`${options.date}T12:00:00`) : now);
+  const label = dayLabel(date);
 
   // Show a sample so a layout can be reviewed before real data exists. The demo
   // occasion is dated to the board's own day so its "Nu" indicator stays live.
